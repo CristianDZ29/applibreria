@@ -35,6 +35,9 @@ jobs:
           node --check js/app.js
           node --check js/stats.js
           echo "Sintaxis JS sin errores."
+          
+      - name: Ejecutar pruebas automatizadas
+        run: node --test
 
   # FASE CD: Despliegue automático en Firebase Hosting al actualizar main
   cd-despliegue-firebase:
@@ -49,6 +52,6 @@ jobs:
         uses: FirebaseExtended/action-hosting-deploy@v0
         with:
           repoToken: ${{ secrets.GITHUB_TOKEN }}
-          firebaseServiceAccount: ${{ secrets.NOMBRE_EXACTO_DE_TU_SECRETO }}
+          firebaseServiceAccount: ${{ secrets.****** }}
           channelId: live
-          projectId: TU_PROJECT_ID_DE_FIREBASERC
+          projectId: ev-libreria
