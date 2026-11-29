@@ -1,0 +1,54 @@
+name: CI/CD Libreria Web - Firebase Hosting
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+
+jobs:
+  # FASE CI: Validación automática en cada Pull Request y Push
+  ci-validacion:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Verificar archivos críticos
+        run: |
+          test -f index.html
+          test -f css/styles.css
+          test -f js/app.js
+          test -f js/stats.js
+          test -f data/libros.js
+          test -f firebase.json
+          echo "Estructura validada correctamente."
+
+      - name: Validar sintaxis JavaScript
+        run: |
+          node --check data/libros.js
+          node --check js/app.js
+          node --check js/stats.js
+          echo "Sintaxis JS sin errores."
+
+  # FASE CD: Despliegue automático en Firebase Hosting al actualizar main
+  cd-despliegue-firebase:
+    needs: ci-validacion
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar repositorio
+        uses: actions/checkout@v4
+
+      - name: Desplegar en Firebase Hosting
+        uses: FirebaseExtended/action-hosting-deploy@v0
+        with:
+          repoToken: ${{ secrets.GITHUB_TOKEN }}
+          firebaseServiceAccount: ${{ secrets.NOMBRE_EXACTO_DE_TU_SECRETO }}
+          channelId: live
+          projectId: TU_PROJECT_ID_DE_FIREBASERC
